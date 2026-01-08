@@ -59,6 +59,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { Minus, FullScreen, Close, MoreFilled} from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 
 const ipList = ref<string[]>([])
 
