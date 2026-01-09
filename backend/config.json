@@ -1,0 +1,11 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5000
+  },
+  "webrtc": {
+    "stun_server": "stun:stun.l.google.com:19302",
+    "audio_sample_rate": 48000,
+    "audio_block_size": 480
+  }
+}

@@ -3,6 +3,8 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { spawn, ChildProcessWithoutNullStreams } from 'child_process'
+import fs from 'fs'
+import path from 'path'
 
 let mainWindow: BrowserWindow | null = null // ← 关键：提升到外部作用域
 
@@ -86,14 +88,32 @@ app.whenReady().then(() => {
     return results
   })
 
+// preload和main需分别读取配置文件，防止相互依赖导致程序运行顺序错误
+const configPath = path.join(app.getAppPath(), 'config.json')
+const frontendConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'))
 
-// 前端点击“开始共享声音”
 ipcMain.on('start-share', async () => {
-  // 调用 Python API
-  await fetch('http://127.0.0.1:5000/start-share', {
-    method: 'POST'
-  })
+  // const backendUrl = window.config.backendBaseUrl
+  const backendUrl = frontendConfig.backend.base_url
+
+  try {
+    const res = await fetch(`${backendUrl}/webrtc/start`, {
+      method: 'POST'
+    })
+
+    const data = await res.json()
+
+    console.log("WebRTC 服务已启动，访问地址：", data.url)
+
+    // 你可以把这个 URL 发回给渲染进程（Vue）
+    mainWindow?.webContents.send('webrtc-url', data.url)
+
+  } catch (err) {
+    console.error("启动 WebRTC 服务失败:", err)
+  }
 })
+
+
 
   createWindow()
 

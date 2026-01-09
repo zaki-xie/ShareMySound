@@ -1,12 +1,17 @@
-class Settings:
-    API_PORT = 5000
-    WEBRTC_STUN_SERVER = "stun:stun.l.google.com:19302" #谷歌STUN服务，用于获取本机公网IP
-    # 音频采集参数（系统声音）
-    AUDIO_SAMPLE_RATE = 48000 # WebRTC 标准采样率 
-    AUDIO_BLOCK_SIZE = 480 # 48000Hz / 480 = 10ms 帧
+import json
+import os
 
-    # 未来可扩展：Opus 编码参数 
-    WEBRTC_AUDIO_BITRATE = 32000 # 32kbps，低延迟 
-    WEBRTC_AUDIO_CHANNELS = 2 # 立体声
+config_path = os.path.join(os.path.dirname(__file__), "../config.json")
+
+with open(config_path, "r", encoding="utf-8") as f:
+    raw = json.load(f)
+
+class Settings:
+    SERVER_HOST = raw["server"]["host"]
+    SERVER_PORT = raw["server"]["port"]
+
+    WEBRTC_STUN = raw["webrtc"]["stun_server"]
+    AUDIO_SAMPLE_RATE = raw["webrtc"]["audio_sample_rate"]
+    AUDIO_BLOCK_SIZE = raw["webrtc"]["audio_block_size"]
 
 settings = Settings()

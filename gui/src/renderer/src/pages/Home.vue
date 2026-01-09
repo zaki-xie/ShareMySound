@@ -23,6 +23,8 @@
 import { ElMessage } from 'element-plus'
 
 const startShare = () => {
+  // const backendUrl = window.config.backendBaseUrl
+  // await fetch(`${backendUrl}/webrtc/start`, { method: 'POST' })
   window.electron.ipcRenderer.send('start-share')
   ElMessage.success('声音共享已启动')
 }
