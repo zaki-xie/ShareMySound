@@ -2,6 +2,7 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { spawn, ChildProcessWithoutNullStreams } from 'child_process'
 
 let mainWindow: BrowserWindow | null = null // ← 关键：提升到外部作用域
 
@@ -84,6 +85,15 @@ app.whenReady().then(() => {
 
     return results
   })
+
+
+// 前端点击“开始共享声音”
+ipcMain.on('start-share', async () => {
+  // 调用 Python API
+  await fetch('http://127.0.0.1:5000/start-share', {
+    method: 'POST'
+  })
+})
 
   createWindow()
 
