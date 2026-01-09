@@ -1,7 +1,12 @@
 <template>
   <div class="app-container">
     <TitleBar />
+    <Home />
+    <div class="versions-wrapper">
+      <Versions />
+    </div>
 
+<!-- 
     <div class="content">
       <img alt="logo" class="logo" src="./assets/electron.svg" />
       <div class="creator">Powered by electron-vite</div>
@@ -21,15 +26,16 @@
         </div>
       </div>
       <Versions />
-    </div>
+    </div> -->
   </div>
 </template>
 
 <script setup lang="ts">
 import Versions from './components/Versions.vue'
 import TitleBar from './components/TitleBar.vue'
+import Home from './pages/Home.vue'
 
-const ipcHandle = (): void => window.electron.ipcRenderer.send('ping')
+// const ipcHandle = (): void => window.electron.ipcRenderer.send('ping')
 </script>
 
 <style scoped>
@@ -49,4 +55,11 @@ const ipcHandle = (): void => window.electron.ipcRenderer.send('ping')
   overflow: auto;
   padding: 16px;
 }
+
+.versions-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
 </style>
