@@ -3,9 +3,12 @@ import { ElectronAPI } from '@electron-toolkit/preload'
 declare global {
   interface Window {
     electron: ElectronAPI
-    api: unknown
+    api: { 
+      startShare: () => Promise<{ url: string }> 
+    }
+
     config : {
-      backendBaseUrl: frontendConfig.backend.base_url
+      backendBaseUrl: string
     }
   }
 }

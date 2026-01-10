@@ -92,26 +92,20 @@ app.whenReady().then(() => {
 const configPath = path.join(app.getAppPath(), 'config.json')
 const frontendConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'))
 
-ipcMain.on('start-share', async () => {
-  // const backendUrl = window.config.backendBaseUrl
+ipcMain.handle('start-share', async () => {
   const backendUrl = frontendConfig.backend.base_url
 
-  try {
-    const res = await fetch(`${backendUrl}/webrtc/start`, {
-      method: 'POST'
-    })
+  const res = await fetch(`${backendUrl}/webrtc/start`, {
+    method: 'POST'
+  })
 
-    const data = await res.json()
+  const data = await res.json()
 
-    console.log("WebRTC 服务已启动，访问地址：", data.url)
+  console.log("WebRTC 服务已启动，访问地址：", data.url)
 
-    // 你可以把这个 URL 发回给渲染进程（Vue）
-    mainWindow?.webContents.send('webrtc-url', data.url)
-
-  } catch (err) {
-    console.error("启动 WebRTC 服务失败:", err)
-  }
+  return data   // ← 关键：返回给 renderer
 })
+
 
 
 
