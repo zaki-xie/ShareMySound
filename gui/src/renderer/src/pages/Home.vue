@@ -12,7 +12,7 @@
         点击下方按钮即可开始共享你的电脑声音。
       </p>
 
-      <el-button type="primary" size="large" class="start-btn" @click="startShare">
+      <el-button type="primary" size="large" class="start-btn" @click="start">
         开始共享声音
       </el-button>
     </div>
@@ -20,12 +20,16 @@
 </template>
 
 <script setup lang="ts">
-import { ElMessage } from 'element-plus'
 
-const startShare = async () => {
-  const data = await window.api.startShare()
-  ElMessage.success("WebRTC URL:"+ data.url)
-  ElMessage.success("声音共享已启动")
+import { startShare } from '../utils/webrtcSender'
+
+
+
+const start = async () => {
+  // const data = await window.api.startShare()
+  // ElMessage.success("WebRTC URL:"+ data.url)
+  // ElMessage.success("声音共享已启动")
+   await startShare()
 }
 
 </script>

@@ -46,6 +46,9 @@ async def create_answer(offer_sdp: str, offer_type: str) -> dict:
     }
 
 
+from fractions import Fraction
+from av import AudioFrame
+
 class SystemAudioTrack(MediaStreamTrack):
     kind = "audio"
 
@@ -55,6 +58,9 @@ class SystemAudioTrack(MediaStreamTrack):
         self.block_size = settings.AUDIO_BLOCK_SIZE
 
         self.queue = asyncio.Queue()
+        self.loop = asyncio.get_event_loop()
+
+        self.timestamp = 0  # 关键：维护时间戳
 
         sd.default.samplerate = self.sample_rate
         sd.default.channels = 2
@@ -66,23 +72,29 @@ class SystemAudioTrack(MediaStreamTrack):
             channels=2,
             dtype="int16",
             callback=self._callback,
-            device=None,  # 默认系统声音（WASAPI loopback）
+            device=None,
         )
         self.stream.start()
 
     def _callback(self, indata, frames, time, status):
         asyncio.run_coroutine_threadsafe(
             self.queue.put(indata.copy()),
-            asyncio.get_event_loop()
+            self.loop
         )
 
     async def recv(self):
         pcm = await self.queue.get()
 
-        frame = AudioFrame(format="s16", layout="stereo", samples=len(pcm))
+        frame = AudioFrame(format="s16", layout="stereo", samples=self.block_size)
 
-        for plane in frame.planes:
-            plane.update(pcm.tobytes())
+        # 写入 PCM 数据
+        frame.planes[0].update(pcm.tobytes())
 
-        frame.sample_rate = self.sample_rate
+        # 设置时间戳
+        frame.pts = self.timestamp
+        frame.time_base = Fraction(1, self.sample_rate)
+
+        # 每帧推进 block_size
+        self.timestamp += self.block_size
+
         return frame
